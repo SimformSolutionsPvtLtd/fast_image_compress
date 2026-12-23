@@ -1,3 +1,7 @@
+## [Unreleased]
+
+* Fixed Android returning the original, unresized image when the first compression attempt was larger than the input
+
 ## [0.0.3] 
 
 * Updated readme

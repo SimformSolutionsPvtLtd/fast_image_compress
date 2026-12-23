@@ -36,6 +36,7 @@ import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.OutputStream
 
 /** FastImageCompressPlugin */
 
@@ -183,29 +184,10 @@ class FastImageCompressPlugin: FlutterPlugin, MethodCallHandler {
   }
 
   // Compress a Bitmap into a byte array
-  private fun bitmapToByteArray(bitmap: Bitmap, compressionQuality: Int? = 80): ByteArray? {
-    val quality = compressionQuality ?: 80
-    val stream = ByteArrayOutputStream()
-    bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)
-    var outputImageSize = stream.toByteArray().size
-
-    //  To avoid increasing the size of an already compressed image, compare
-    //  input and output sizes, and use lower compression quality if needed.
-    if (outputImageSize > inputImageSize) {
-        var updatedCompQuality = quality;
-        while (outputImageSize > inputImageSize && updatedCompQuality >= 10) {
-          bitmap.compress(Bitmap.CompressFormat.JPEG, updatedCompQuality, stream)
-          updatedCompQuality = updatedCompQuality - 10;
-          outputImageSize = stream.toByteArray().size;
-        }
-        if (updatedCompQuality >= 10) {
-          return stream.toByteArray()
-        } else {
-          return null
-        }
+  private fun bitmapToByteArray(bitmap: Bitmap, compressionQuality: Int? = 80): ByteArray? =
+    compressToFit(inputImageSize, compressionQuality ?: 80) { quality, stream ->
+      bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)
     }
-    return stream.toByteArray()
-  }
 
   // Apply EXIF orientation to a Bitmap
   private fun applyExifOrientation(bitmap: Bitmap, orientation: Int): Bitmap {
@@ -228,4 +210,28 @@ class FastImageCompressPlugin: FlutterPlugin, MethodCallHandler {
     val targetHeight = (bitmap.height * scale).toInt()
     return Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
   }
+}
+
+/**
+ * Compresses at [quality], then at 10 less each time until the output is at most [maxSize] bytes.
+ * This avoids increasing the size of an already compressed image.
+ *
+ * Returns null if no attempt fits.
+ */
+internal fun compressToFit(
+  maxSize: Int,
+  quality: Int,
+  compress: (quality: Int, stream: OutputStream) -> Unit
+): ByteArray? {
+  val stream = ByteArrayOutputStream()
+  compress(quality, stream)
+
+  var nextQuality = quality - 10
+  while (stream.size() > maxSize && nextQuality >= 10) {
+    // Drop the previous attempt, otherwise the new one is appended to it
+    stream.reset()
+    compress(nextQuality, stream)
+    nextQuality -= 10
+  }
+  return if (stream.size() <= maxSize) stream.toByteArray() else null
 }
