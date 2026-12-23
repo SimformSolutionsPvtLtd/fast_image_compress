@@ -29,6 +29,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   image_picker:
+  material_ui: ^1.14.0
 
 dev_dependencies:
   integration_test:
