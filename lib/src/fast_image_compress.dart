@@ -148,21 +148,23 @@ class FastImageCompress {
     for (var i = 0; i < images.length; i += batchSize) {
       final batch = images.skip(i).take(batchSize).toList();
 
-      await Future.wait(batch.map((image) async {
-        if (isCompressionCancelled) return;
-        final compressedImage = await _compressionService.compressImage(
-          image,
-          quality,
-          targetWidth,
-          imageQuality,
-        );
-        if (compressedImage != null) {
-          compressedImages.add(compressedImage);
-          _completedCount++;
-          _progressController.add(_completedCount);
-          _compressImageStreamController.add(compressedImage);
-        }
-      }));
+      await Future.wait(
+        batch.map((image) async {
+          if (isCompressionCancelled) return;
+          final compressedImage = await _compressionService.compressImage(
+            image,
+            quality,
+            targetWidth,
+            imageQuality,
+          );
+          if (compressedImage != null) {
+            compressedImages.add(compressedImage);
+            _completedCount++;
+            _progressController.add(_completedCount);
+            _compressImageStreamController.add(compressedImage);
+          }
+        }),
+      );
     }
     isCompressionCancelled = false;
     return compressedImages;
