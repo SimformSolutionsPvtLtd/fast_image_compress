@@ -79,7 +79,7 @@ class FastImageCompress {
     ImageQuality imageQuality = ImageQuality.medium,
   }) {
     assert(
-      quality > 0 || quality < 100,
+      quality >= 0 && quality <= 100,
       'quality value should be between 0 to 100',
     );
     if (targetWidth != null) {
@@ -135,7 +135,7 @@ class FastImageCompress {
     ImageQuality imageQuality = ImageQuality.medium,
   }) async {
     assert(
-      quality > 0 || quality < 100,
+      quality >= 0 && quality <= 100,
       'quality value should be between 0 to 100',
     );
     if (targetWidth != null) {
