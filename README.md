@@ -30,6 +30,24 @@ Android             |  iOS
 
 This visual representation highlights the better performance of our plugin in terms of compression speed and efficiency across different image sizes.
 
+## Requirements
+
+| Requirement | Minimum |
+|-------------|---------|
+| Flutter     | 3.44.0  |
+| Dart        | 3.12.0  |
+| iOS         | 13.0    |
+| Android     | API 24  |
+
+Swift Package Manager is supported on iOS. CocoaPods continues to work.
+
+### Migrating to 0.1.0
+
+- Upgrade to Flutter 3.44.0 or newer.
+- Raise your iOS deployment target to 13.0 (`platform :ios, '13.0'` in `ios/Podfile`).
+- Set your Android `minSdk` to 24 or higher.
+- No Dart API changes.
+
 ## Installing
 
 1.  Add dependency to `pubspec.yaml`

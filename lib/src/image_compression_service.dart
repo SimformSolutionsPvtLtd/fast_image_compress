@@ -54,7 +54,7 @@ class ImageCompressionService {
       Constants.quality: quality,
       Constants.targetWidth: targetWidth,
       Constants.port: responsePort.sendPort,
-      Constants.imageQuality: imageQuality
+      Constants.imageQuality: imageQuality,
     });
     return await responsePort.first as Uint8List?;
   }
@@ -125,8 +125,4 @@ class ImageCompressionService {
   }
 }
 
-enum ImageQuality {
-  low,
-  medium,
-  high;
-}
+enum ImageQuality { low, medium, high }

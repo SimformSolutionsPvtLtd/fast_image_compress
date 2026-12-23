@@ -33,8 +33,9 @@ class MethodChannelFastImageCompress extends FastImageCompressPlatform {
 
   @override
   Future<String?> getPlatformVersion() async {
-    final version =
-        await methodChannel.invokeMethod<String>('getPlatformVersion');
+    final version = await methodChannel.invokeMethod<String>(
+      'getPlatformVersion',
+    );
     return version;
   }
 
@@ -46,15 +47,13 @@ class MethodChannelFastImageCompress extends FastImageCompressPlatform {
     String imageQuality,
   ) async {
     try {
-      final result = await methodChannel.invokeMethod<Uint8List>(
-        'compressImage',
-        {
-          'imageData': imageData,
-          'targetWidth': targetWidth,
-          'compressionQuality': compressionQuality,
-          'imageQuality': imageQuality,
-        },
-      );
+      final result = await methodChannel
+          .invokeMethod<Uint8List>('compressImage', {
+            'imageData': imageData,
+            'targetWidth': targetWidth,
+            'compressionQuality': compressionQuality,
+            'imageQuality': imageQuality,
+          });
       return result;
     } catch (e) {
       // Handle any exceptions that might occur
